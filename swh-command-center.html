@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SWH — Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080809;--bg2:#0f0f11;--bg3:#161619;--bg4:#1c1c20;
+  --border:#222226;--border2:#2e2e34;
+  --text:#eeeef2;--text2:#8888a0;--text3:#44444e;
+  --green:#00e5a0;--green-dim:rgba(0,229,160,.08);--green-border:rgba(0,229,160,.2);
+  --amber:#ffb347;--blue:#4d9fff;--red:#ff4d6d;--purple:#a78bfa;
+  --display:'Syne',sans-serif;--mono:'DM Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--display);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,160,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,.02) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
+.orb1{width:500px;height:500px;background:rgba(0,229,160,.05);top:-100px;right:-100px;}
+.orb2{width:400px;height:400px;background:rgba(77,159,255,.04);bottom:-100px;left:-100px;}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 24px;}
+
+/* HEADER */
+header{padding:36px 0 0;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.brand-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--green);text-transform:uppercase;margin-bottom:6px;}
+.live-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,229,160,.4)}50%{opacity:.6;box-shadow:0 0 0 6px rgba(0,229,160,0)}}
+.brand-name{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1;}
+.brand-name span{color:var(--green);}
+.brand-sub{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-top:4px;}
+.date-pill{font-family:var(--mono);font-size:11px;color:var(--text2);background:var(--bg3);border:1px solid var(--border);padding:6px 12px;border-radius:4px;}
+.rule{height:1px;background:linear-gradient(90deg,var(--green-border),transparent);margin:28px 0;}
+
+/* TABS */
+.tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:28px;}
+.tab{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:10px 18px;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;user-select:none;}
+.tab:hover{color:var(--text2);}
+.tab.active{color:var(--green);border-bottom-color:var(--green);}
+
+/* SEC LABEL */
+.sec-label{font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;margin-bottom:14px;}
+
+/* TOOLS GRID */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:36px;}
+.tool-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:20px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s;cursor:pointer;}
+.tool-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--card-accent,var(--green));transform:scaleX(0);transform-origin:left;transition:transform .25s ease;}
+.tool-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+.tool-card:hover::before{transform:scaleX(1);}
+.tool-card.featured{border-color:var(--green-border);background:linear-gradient(135deg,var(--bg2),rgba(0,229,160,.03));}
+.tool-card.featured::before{transform:scaleX(1);}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.card-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);}
+.card-arrow{font-size:16px;color:var(--text3);transition:color .15s,transform .15s;margin-top:2px;}
+.tool-card:hover .card-arrow{color:var(--green);transform:translate(2px,-2px);}
+.card-name{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.01em;margin-bottom:3px;}
+.card-desc{font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.5;}
+.card-tags{display:flex;gap:5px;flex-wrap:wrap;}
+.tag{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:3px;letter-spacing:.05em;font-weight:500;}
+.tag-green{background:rgba(0,229,160,.1);color:var(--green);border:1px solid rgba(0,229,160,.2);}
+.tag-blue{background:rgba(77,159,255,.1);color:var(--blue);border:1px solid rgba(77,159,255,.2);}
+.tag-amber{background:rgba(255,179,71,.1);color:var(--amber);border:1px solid rgba(255,179,71,.2);}
+.tag-gray{background:rgba(144,144,160,.08);color:var(--text2);border:1px solid var(--border);}
+.card-status{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;}
+.status-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.status-live .status-dot{background:var(--green);animation:pulse 2s infinite;}
+.status-live{color:var(--green);}
+.status-ext .status-dot{background:var(--blue);}
+.status-ext{color:var(--blue);}
+
+/* QUICK LINKS */
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:36px;}
+.quick-link{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;text-decoration:none;color:var(--text2);font-family:var(--mono);font-size:11px;transition:all .15s;}
+.quick-link:hover{color:var(--text);border-color:var(--border2);background:var(--bg3);}
+.quick-icon{font-size:14px;width:18px;text-align:center;}
+
+/* ── EOD/SOD TAB ── */
+.reports-layout{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start;}
+
+/* TRACKER PANEL */
+.tracker-panel{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;position:sticky;top:20px;}
+.tracker-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.tracker-title{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;color:var(--text);text-transform:uppercase;}
+.tracker-date{font-family:var(--mono);font-size:10px;color:var(--text3);}
+.team-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);gap:10px;}
+.team-row:last-child{border-bottom:none;}
+.team-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;font-family:var(--mono);}
+.team-name{font-size:13px;font-weight:600;flex:1;}
+.report-badges{display:flex;gap:5px;margin-left:auto;}
+.rbadge{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:3px;font-weight:600;letter-spacing:.04em;border:1px solid;}
+.rbadge.done{background:rgba(0,229,160,.1);color:var(--green);border-color:rgba(0,229,160,.2);}
+.rbadge.pending{background:rgba(144,144,160,.06);color:var(--text3);border-color:var(--border);}
+.rbadge.late{background:rgba(255,77,109,.1);color:var(--red);border-color:rgba(255,77,109,.2);}
+
+/* SUBMIT FORM */
+.form-panel{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.form-head{padding:14px 16px;border-bottom:1px solid var(--border);}
+.form-title{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.08em;color:var(--text);text-transform:uppercase;}
+.form-body{padding:18px;display:flex;flex-direction:column;gap:14px;}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-field{display:flex;flex-direction:column;gap:5px;}
+.form-lbl{font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;}
+select,input,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:12px;padding:8px 10px;outline:none;transition:border-color .12s;width:100%;}
+select:focus,input:focus,textarea:focus{border-color:var(--green);}
+select option{background:var(--bg3);}
+textarea{resize:vertical;line-height:1.6;}
+
+.type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.type-btn{padding:8px;border:1px solid var(--border);border-radius:5px;background:var(--bg3);color:var(--text2);font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s;text-align:center;}
+.type-btn:hover{border-color:var(--border2);color:var(--text);}
+.type-btn.active-sod{background:rgba(0,229,160,.1);color:var(--green);border-color:rgba(0,229,160,.3);}
+.type-btn.active-eod{background:rgba(255,179,71,.1);color:var(--amber);border-color:rgba(255,179,71,.3);}
+
+.submit-btn{background:var(--green);color:#000;border:none;border-radius:5px;padding:10px 18px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .15s;width:100%;}
+.submit-btn:hover{background:#00ffb3;}
+.submit-btn.eod-mode{background:var(--amber);}
+.submit-btn.eod-mode:hover{background:#ffc96b;}
+
+/* SUBMITTED REPORTS */
+.reports-list{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+.report-item{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:13px 15px;}
+.report-item-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;}
+.report-meta{display:flex;align-items:center;gap:8px;}
+.report-name{font-size:13px;font-weight:700;}
+.report-time{font-family:var(--mono);font-size:10px;color:var(--text3);}
+.report-content{font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.65;white-space:pre-wrap;}
+.empty-reports{padding:36px;text-align:center;color:var(--text3);font-family:var(--mono);font-size:11px;}
+
+/* FOOTER */
+footer{padding:28px 0 36px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--border);margin-top:8px;}
+.footer-brand{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;}
+.footer-brand span{color:var(--green);}
+.footer-links{display:flex;gap:16px;}
+.footer-link{font-family:var(--mono);font-size:10px;color:var(--text3);text-decoration:none;transition:color .12s;}
+.footer-link:hover{color:var(--text2);}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:500;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;width:100%;max-width:400px;padding:26px;transform:translateY(20px);transition:transform .2s;}
+.overlay.open .modal{transform:translateY(0);}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:5px;}
+.modal-sub{font-family:var(--mono);font-size:11px;color:var(--text2);margin-bottom:18px;}
+.modal-url{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:10px 12px;font-family:var(--mono);font-size:11px;color:var(--green);margin-bottom:16px;word-break:break-all;}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;}
+.btn{padding:8px 16px;border:none;border-radius:5px;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.07em;cursor:pointer;text-transform:uppercase;transition:all .12s;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--green);color:#000;}.btn-primary:hover{background:#00ffb3;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}.btn-ghost:hover{color:var(--text);}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--bg3);border:1px solid var(--green);border-radius:5px;padding:10px 16px;font-family:var(--mono);font-size:11px;color:var(--green);z-index:999;animation:slideUp .2s ease;pointer-events:none;}
+@keyframes slideUp{from{transform:translateY(15px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.fade-in{opacity:0;transform:translateY(12px);animation:fadeUp .35s ease forwards;}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+.fade-in:nth-child(1){animation-delay:.04s}.fade-in:nth-child(2){animation-delay:.08s}
+.fade-in:nth-child(3){animation-delay:.12s}.fade-in:nth-child(4){animation-delay:.16s}
+
+@media(max-width:800px){
+  .reports-layout{grid-template-columns:1fr;}
+  .tracker-panel{position:static;}
+  .brand-name{font-size:30px;}
+}
+@media(max-width:500px){
+  .form-row2{grid-template-columns:1fr;}
+  .quick-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand-badge"><div class="live-dot"></div>SWH Operations</div>
+      <div class="brand-name"><span>SWH</span> Command Center</div>
+      <div class="brand-sub">Internal team portal · All systems</div>
+    </div>
+    <div class="date-pill" id="datepill">—</div>
+  </header>
+
+  <div class="rule"></div>
+
+  <!-- TABS -->
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('hub')">Hub</div>
+    <div class="tab" onclick="switchTab('reports')">Daily Reports</div>
+  </div>
+
+  <!-- HUB TAB -->
+  <div id="tab-hub">
+    <div class="sec-label">Core dashboards</div>
+    <div class="tools-grid">
+      <div class="tool-card featured fade-in" style="--card-accent:var(--green)" onclick="openTool('FINCTRL — Financial Dashboard','Expenses, revenue, profit, subscriptions and monthly analysis.','https://business-expenses.vercel.app')">
+        <div class="card-top"><div class="card-icon">📊</div><div class="card-arrow">↗</div></div>
+        <div><div class="card-name">FINCTRL</div><div class="card-desc">Financial command center — expenses, revenue, profit & monthly analysis</div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="card-tags"><span class="tag tag-green">Finance</span><span class="tag tag-green">Live</span></div>
+          <div class="card-status status-live"><div class="status-dot"></div>Live</div>
+        </div>
+      </div>
+      <div class="tool-card fade-in" style="--card-accent:var(--amber)" onclick="openTool('SWH Ads Command Center','Ad performance, ROAS, CAC, booked calls and closer stats.','https://swh-dashboard.vercel.app')">
+        <div class="card-top"><div class="card-icon">📢</div><div class="card-arrow">↗</div></div>
+        <div><div class="card-name">Ads Command Center</div><div class="card-desc">Ad performance, ROAS, CAC, booked calls and closer leaderboard</div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="card-tags"><span class="tag tag-amber">Ads</span><span class="tag tag-amber">Performance</span></div>
+          <div class="card-status status-live"><div class="status-dot" style="background:var(--amber)"></div><span style="color:var(--amber)">Live</span></div>
+        </div>
+      </div>
+      <div class="tool-card fade-in" style="--card-accent:#4ade80" onclick="openTool('GoHighLevel — CRM','Pipelines, leads, automations and client communications.','https://app.gohighlevel.com')">
+        <div class="card-top"><div class="card-icon">⚡</div><div class="card-arrow">↗</div></div>
+        <div><div class="card-name">GoHighLevel</div><div class="card-desc">CRM, pipeline management, automations and lead tracking</div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="card-tags"><span class="tag tag-gray">CRM</span><span class="tag tag-gray">Automations</span></div>
+          <div class="card-status status-ext"><div class="status-dot"></div>External</div>
+        </div>
+      </div>
+      <div class="tool-card fade-in" style="--card-accent:var(--blue)" onclick="openTool('Google Sheets Trackers','Monthly payout tracker, revenue tracker and commission sheets.','https://docs.google.com/spreadsheets')">
+        <div class="card-top"><div class="card-icon">📋</div><div class="card-arrow">↗</div></div>
+        <div><div class="card-name">Google Sheets</div><div class="card-desc">SWH Payout Tracker, revenue tracker and commission breakdowns</div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="card-tags"><span class="tag tag-blue">Payroll</span><span class="tag tag-blue">Revenue</span></div>
+          <div class="card-status status-ext"><div class="status-dot"></div>External</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label">Quick access</div>
+    <div class="quick-grid">
+      <a class="quick-link" href="https://app.gohighlevel.com" target="_blank"><span class="quick-icon">⚡</span>GoHighLevel</a>
+      <a class="quick-link" href="https://app.manychat.com" target="_blank"><span class="quick-icon">💬</span>Manychat</a>
+      <a class="quick-link" href="https://app.hyros.com" target="_blank"><span class="quick-icon">📡</span>Hyros</a>
+      <a class="quick-link" href="https://www.notion.so" target="_blank"><span class="quick-icon">📝</span>Notion</a>
+      <a class="quick-link" href="https://slack.com" target="_blank"><span class="quick-icon">💼</span>Slack</a>
+      <a class="quick-link" href="https://calendly.com" target="_blank"><span class="quick-icon">📅</span>Calendly</a>
+      <a class="quick-link" href="https://wistia.com" target="_blank"><span class="quick-icon">🎬</span>Wistia</a>
+      <a class="quick-link" href="https://app.frame.io" target="_blank"><span class="quick-icon">🎞</span>Frame.io</a>
+      <a class="quick-link" href="https://canva.com" target="_blank"><span class="quick-icon">🎨</span>Canva</a>
+      <a class="quick-link" href="https://adsmanager.facebook.com" target="_blank"><span class="quick-icon">📣</span>Meta Ads</a>
+      <a class="quick-link" href="https://gamma.app" target="_blank"><span class="quick-icon">✨</span>Gamma</a>
+      <a class="quick-link" href="https://zoom.us" target="_blank"><span class="quick-icon">📹</span>Zoom</a>
+    </div>
+  </div>
+
+  <!-- REPORTS TAB -->
+  <div id="tab-reports" style="display:none">
+    <div class="reports-layout">
+
+      <!-- LEFT: submit form + submitted list -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+
+        <!-- SUBMIT FORM -->
+        <div class="form-panel">
+          <div class="form-head">
+            <div class="form-title" id="form-heading">Submit Daily Report</div>
+          </div>
+          <div class="form-body">
+            <!-- Report type toggle -->
+            <div class="form-field">
+              <div class="form-lbl">Report Type</div>
+              <div class="type-toggle">
+                <div class="type-btn active-sod" id="btn-sod" onclick="setType('SOD')">☀ SOD</div>
+                <div class="type-btn" id="btn-eod" onclick="setType('EOD')">🌙 EOD</div>
+              </div>
+            </div>
+            <!-- Name -->
+            <div class="form-field">
+              <div class="form-lbl">Your Name</div>
+              <select id="rep-name">
+                <option value="">Select your name...</option>
+                <option>Frankie</option>
+                <option>Martin</option>
+                <option>Salima</option>
+                <option>Chris</option>
+                <option>Marc</option>
+              </select>
+            </div>
+            <!-- SOD fields -->
+            <div id="sod-fields">
+              <div class="form-field">
+                <div class="form-lbl">What are you working on today?</div>
+                <textarea id="sod-focus" rows="3" placeholder="Main focus and priorities for today..."></textarea>
+              </div>
+            </div>
+            <!-- EOD fields -->
+            <div id="eod-fields" style="display:none;flex-direction:column;gap:13px;">
+              <div class="form-field">
+                <div class="form-lbl">Tasks completed today</div>
+                <textarea id="eod-tasks" rows="2" placeholder="What did you get done today?"></textarea>
+              </div>
+              <div class="form-row2">
+                <div class="form-field">
+                  <div class="form-lbl">Deals closed</div>
+                  <input id="eod-deals" type="number" placeholder="0" min="0"/>
+                </div>
+                <div class="form-field">
+                  <div class="form-lbl">Revenue (USD)</div>
+                  <input id="eod-revenue" type="number" placeholder="0" min="0"/>
+                </div>
+              </div>
+              <div class="form-field">
+                <div class="form-lbl">Wins + blockers</div>
+                <textarea id="eod-wins" rows="2" placeholder="What went well? Any blockers?"></textarea>
+              </div>
+              <div class="form-field">
+                <div class="form-lbl">Carry-over to tomorrow</div>
+                <textarea id="eod-carryover" rows="2" placeholder="What's rolling over to tomorrow?"></textarea>
+              </div>
+            </div>
+            <button class="submit-btn" id="submit-btn" onclick="submitReport()">☀ Submit SOD Report</button>
+          </div>
+        </div>
+
+        <!-- SUBMITTED REPORTS -->
+        <div>
+          <div class="sec-label">Today's submitted reports</div>
+          <div class="reports-list" id="reports-list">
+            <div class="empty-reports" id="empty-msg">No reports submitted yet today.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: tracker panel -->
+      <div class="tracker-panel">
+        <div class="tracker-head">
+          <div class="tracker-title">Daily Tracker</div>
+          <div class="tracker-date" id="tracker-date">—</div>
+        </div>
+        <div id="team-tracker"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-brand"><span>SWH</span> Command Center · Internal use only</div>
+    <div class="footer-links">
+      <a class="footer-link" href="https://business-expenses.vercel.app" target="_blank">FINCTRL</a>
+      <a class="footer-link" href="https://swh-dashboard.vercel.app" target="_blank">Ads</a>
+      <a class="footer-link" href="https://app.gohighlevel.com" target="_blank">GHL</a>
+    </div>
+  </footer>
+
+</div>
+
+<!-- TOOL MODAL -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="modal-url" id="modal-url"></div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <a class="btn btn-primary" id="modal-open" href="#" target="_blank" onclick="closeModal()">Open →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ── CONSTANTS ──
+var TEAM = ['Frankie','Martin','Salima','Chris','Marc'];
+var AVATARS = {Frankie:'#4d9fff',Martin:'#a78bfa',Salima:'#00e5a0',Chris:'#ffb347',Marc:'#ff4d6d'};
+var currentType = 'SOD';
+
+// ── DATE ──
+var now = new Date();
+var dateStr = now.toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+var todayKey = now.toISOString().split('T')[0]; // e.g. "2026-04-16"
+document.getElementById('datepill').textContent = dateStr;
+document.getElementById('tracker-date').textContent = dateStr;
+
+// ── STORAGE ──
+function loadReports() {
+  try { return JSON.parse(localStorage.getItem('swh_reports_'+todayKey)||'[]'); } catch { return []; }
+}
+function saveReports(reports) {
+  try { localStorage.setItem('swh_reports_'+todayKey, JSON.stringify(reports)); } catch {}
+}
+
+// ── TABS ──
+function switchTab(tab) {
+  document.getElementById('tab-hub').style.display = tab==='hub'?'block':'none';
+  document.getElementById('tab-reports').style.display = tab==='reports'?'block':'none';
+  document.querySelectorAll('.tab').forEach(function(t,i){
+    t.classList.toggle('active', (i===0&&tab==='hub')||(i===1&&tab==='reports'));
+  });
+  if(tab==='reports') renderAll();
+}
+
+// ── REPORT TYPE ──
+function setType(type) {
+  currentType = type;
+  var isSod = type==='SOD';
+  document.getElementById('sod-fields').style.display = isSod?'block':'none';
+  document.getElementById('eod-fields').style.display = isSod?'none':'flex';
+  document.getElementById('btn-sod').className = 'type-btn'+(isSod?' active-sod':'');
+  document.getElementById('btn-eod').className = 'type-btn'+(!isSod?' active-eod':'');
+  document.getElementById('submit-btn').className = 'submit-btn'+(!isSod?' eod-mode':'');
+  document.getElementById('submit-btn').textContent = isSod?'☀ Submit SOD Report':'🌙 Submit EOD Report';
+  document.getElementById('form-heading').textContent = isSod?'Submit SOD Report':'Submit EOD Report';
+}
+
+// ── SUBMIT ──
+function submitReport() {
+  var name = document.getElementById('rep-name').value;
+  if(!name) { showToast('Please select your name'); return; }
+
+  var report = {
+    id: Date.now(),
+    name: name,
+    type: currentType,
+    time: new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'}),
+    timestamp: Date.now()
+  };
+
+  if(currentType==='SOD') {
+    var focus = document.getElementById('sod-focus').value.trim();
+    if(!focus) { showToast('Please fill in what you\'re working on'); return; }
+    report.content = focus;
+  } else {
+    var tasks = document.getElementById('eod-tasks').value.trim();
+    var deals = document.getElementById('eod-deals').value;
+    var revenue = document.getElementById('eod-revenue').value;
+    var wins = document.getElementById('eod-wins').value.trim();
+    var carryover = document.getElementById('eod-carryover').value.trim();
+    if(!tasks) { showToast('Please fill in tasks completed'); return; }
+
+    var parts = [];
+    parts.push('Tasks: '+tasks);
+    if(deals) parts.push('Deals closed: '+deals);
+    if(revenue) parts.push('Revenue: $'+Number(revenue).toLocaleString());
+    if(wins) parts.push('Wins/blockers: '+wins);
+    if(carryover) parts.push('Carry-over: '+carryover);
+    report.content = parts.join('\n');
+    report.deals = +deals||0;
+    report.revenue = +revenue||0;
+  }
+
+  var reports = loadReports();
+  reports.push(report);
+  saveReports(reports);
+
+  // Clear form
+  document.getElementById('rep-name').value='';
+  document.getElementById('sod-focus').value='';
+  document.getElementById('eod-tasks').value='';
+  document.getElementById('eod-deals').value='';
+  document.getElementById('eod-revenue').value='';
+  document.getElementById('eod-wins').value='';
+  document.getElementById('eod-carryover').value='';
+
+  showToast(name+'\'s '+currentType+' submitted ✓');
+  renderAll();
+}
+
+// ── RENDER TRACKER ──
+function renderTracker() {
+  var reports = loadReports();
+  var submitted = {};
+  reports.forEach(function(r){
+    if(!submitted[r.name]) submitted[r.name]={SOD:false,EOD:false};
+    submitted[r.name][r.type]=true;
+  });
+
+  var html = TEAM.map(function(name){
+    var s = submitted[name]||{SOD:false,EOD:false};
+    var color = AVATARS[name]||'#666';
+    var initials = name.slice(0,2).toUpperCase();
+    var sodClass = s.SOD?'done':'pending';
+    var eodClass = s.EOD?'done':'pending';
+    // Flag late EOD after 6pm
+    var hr = new Date().getHours();
+    if(hr>=18&&!s.EOD) eodClass='late';
+
+    return '<div class="team-row">'
+      +'<div class="team-avatar" style="background:'+color+'22;color:'+color+';border:1px solid'+color+'44">'+initials+'</div>'
+      +'<div class="team-name">'+name+'</div>'
+      +'<div class="report-badges">'
+        +'<span class="rbadge '+sodClass+'">SOD</span>'
+        +'<span class="rbadge '+eodClass+'">EOD</span>'
+      +'</div>'
+    +'</div>';
+  }).join('');
+
+  document.getElementById('team-tracker').innerHTML = html;
+}
+
+// ── RENDER REPORT LIST ──
+function renderReportList() {
+  var reports = loadReports();
+  var list = document.getElementById('reports-list');
+  var empty = document.getElementById('empty-msg');
+
+  if(reports.length===0){
+    if(empty) empty.style.display='block';
+    // Remove any existing report items
+    list.querySelectorAll('.report-item').forEach(function(el){el.remove();});
+    return;
+  }
+  if(empty) empty.style.display='none';
+
+  // Sort newest first
+  var sorted = reports.slice().sort(function(a,b){return b.timestamp-a.timestamp;});
+
+  // Rebuild
+  list.querySelectorAll('.report-item').forEach(function(el){el.remove();});
+  sorted.forEach(function(r){
+    var color = AVATARS[r.name]||'#666';
+    var isSod = r.type==='SOD';
+    var typeColor = isSod?'var(--green)':'var(--amber)';
+    var div = document.createElement('div');
+    div.className='report-item';
+    div.innerHTML =
+      '<div class="report-item-head">'
+        +'<div class="report-meta">'
+          +'<div style="width:26px;height:26px;border-radius:50%;background:'+color+'22;color:'+color+';border:1px solid'+color+'44;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700">'+r.name.slice(0,2).toUpperCase()+'</div>'
+          +'<div class="report-name">'+r.name+'</div>'
+          +'<span class="tag" style="background:'+typeColor+'18;color:'+typeColor+';border:1px solid'+typeColor+'33">'+r.type+'</span>'
+        +'</div>'
+        +'<div class="report-time">'+r.time+'</div>'
+      +'</div>'
+      +'<div class="report-content">'+escHtml(r.content)+'</div>';
+    list.appendChild(div);
+  });
+}
+
+function renderAll(){
+  renderTracker();
+  renderReportList();
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── TOAST ──
+var toastTimer;
+function showToast(msg){
+  var existing = document.querySelector('.toast');
+  if(existing) existing.remove();
+  if(toastTimer) clearTimeout(toastTimer);
+  var t = document.createElement('div');
+  t.className='toast';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  toastTimer=setTimeout(function(){t.remove();},2500);
+}
+
+// ── TOOL MODAL ──
+function openTool(name,desc,url){
+  document.getElementById('modal-title').textContent=name;
+  document.getElementById('modal-sub').textContent=desc;
+  document.getElementById('modal-url').textContent=url;
+  document.getElementById('modal-open').href=url;
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('overlay').classList.remove('open');}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+// ── INIT ──
+renderAll();
+</script>
+</body>
+</html>
